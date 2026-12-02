@@ -14,3 +14,14 @@ def _fixed_seed_without_pytest_randomly(request):
     if not request.config.pluginmanager.hasplugin("randomly"):
         random.seed(0)
     yield
+
+
+import pytest
+import inventory.audit as _flakeguard_audit_log
+
+
+@pytest.fixture(autouse=True)
+def _flakeguard_restore_audit_log():
+    before = list(_flakeguard_audit_log.AUDIT_LOG)
+    yield
+    _flakeguard_audit_log.AUDIT_LOG[:] = before
